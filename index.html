@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تتريس المقلوب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --wood-900:#2e190c; --wood-700:#5a331a; --wood-500:#8a5530; --wood-300:#c08a52;
+    --sky-900:#0f3349; --sky-700:#1c5878; --sky-500:#3a8bb0;
+    --parch:#f2e6c9; --parch-2:#dcc69b;
+    --ink:#fff6e3; --ink-dark:#3a2414; --ink-soft:#6e4e30; --ink-mut:#c9dde8;
+    --leaf:#6dbb4f; --leaf-deep:#2f6b2a; --leaf-hi:#c9f0b0; --leaf-lo:#4c9a35; --leaf-ok:#b8f39a;
+    --gold:#f4c34f; --gold-hi:#ffe9a6; --gold-lo:#d39a2a; --gold-rim:#fff1bf; --ink-on-gold:#3a2006;
+    --water:#86d6ff; --water-hi:#d4f2ff; --water-lo:#4fb2e2; --ink-on-water:#0b2a3b;
+    --bad:#ffb4a3; --danger:#c0392b; --danger-hi:#e9735f; --danger-lo:#8e2a1f;
+    --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
+    --radius-sm:6px; --radius-md:8px; --radius-lg:10px; --radius-pill:20px;
+    --shadow-frame:0 0 0 3px #5a331a, 0 0 0 5px rgba(0,0,0,.35), inset 0 0 60px rgba(0,0,0,.45);
+    --shadow-card:0 0 0 2px #5a331a, inset 0 1px 0 rgba(255,255,255,.7), 0 4px 0 rgba(0,0,0,.25);
+    --shadow-button:inset 0 -3px 0 rgba(0,0,0,.2), 0 2px 0 rgba(0,0,0,.4);
+    --shadow-glow:0 0 0 3px #f4c34f, 0 0 22px rgba(244,195,79,.75), 0 4px 0 rgba(0,0,0,.25);
+    --shadow-dialog:0 16px 40px rgba(0,0,0,.5);
+    --display:"Lalezar","Baloo Bhaijaan 2",Tahoma,sans-serif;
+    --body:"Baloo Bhaijaan 2",Tahoma,"Segoe UI",sans-serif;
+    --grain:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px,rgba(255,255,255,.03) 9px 11px,transparent 11px 17px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--grain),var(--wood-900);
+    color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+    padding:calc(var(--space-4) + env(safe-area-inset-top)) calc(var(--space-4) + env(safe-area-inset-right)) calc(var(--space-4) + env(safe-area-inset-bottom)) calc(var(--space-4) + env(safe-area-inset-left));
+    display:flex;justify-content:center;
+    -webkit-user-select:none;user-select:none;
+  }
+  .cabinet{
+    width:min(100%,760px);
+    background:var(--grain),linear-gradient(180deg,var(--wood-300),var(--wood-500) 45%,var(--wood-700));
+    border-radius:var(--radius-lg);box-shadow:var(--shadow-frame);
+    padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);
+  }
+  .plaque{
+    text-align:center;background:linear-gradient(180deg,var(--parch),var(--parch-2));
+    color:var(--ink-dark);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);
+    padding:var(--space-2) var(--space-4);
+  }
+  .plaque h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,6vw,38px);line-height:1.15;margin:0;letter-spacing:.5px}
+  .plaque p{margin:0;font-size:14px;font-weight:600;color:var(--ink-soft)}
+  .play{display:flex;gap:var(--space-3);align-items:flex-start;justify-content:center}
+  .stage{
+    position:relative;perspective:900px;flex:0 0 auto;
+    border-radius:var(--radius-sm);box-shadow:var(--shadow-frame);
+    background:linear-gradient(180deg,var(--sky-500),var(--sky-700) 55%,var(--sky-900));
+  }
+  .board-wrap{transition:transform .65s cubic-bezier(.5,-.3,.5,1.3);transform-style:preserve-3d}
+  .board-wrap.flipped{transform:rotateX(180deg)}
+  canvas#board{display:block;width:min(64vw,300px);height:auto;aspect-ratio:1/2;border-radius:var(--radius-sm)}
+  .side{display:flex;flex-direction:column;gap:var(--space-2);width:min(30vw,190px)}
+  .card{
+    background:linear-gradient(180deg,var(--parch),var(--parch-2));color:var(--ink-dark);
+    border-radius:var(--radius-sm);box-shadow:var(--shadow-card);padding:var(--space-2) var(--space-3);
+  }
+  .card .lbl{font-size:13px;font-weight:800;color:var(--ink-soft);line-height:1.35}
+  .card .num{font-family:var(--display);font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--leaf-deep)}
+  .card.mine{box-shadow:var(--shadow-glow)}
+  canvas#next{display:block;width:100%;height:auto;aspect-ratio:4/3}
+  .gauge{height:14px;border-radius:var(--radius-pill);background:var(--wood-700);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);margin-top:var(--space-1)}
+  .gauge i{display:block;height:100%;width:0;background:linear-gradient(180deg,var(--water-hi),var(--water) 50%,var(--water-lo));transition:width .3s}
+  .status{
+    text-align:center;font-size:14px;font-weight:600;color:var(--ink-mut);min-height:1.4em;
+  }
+  .status.gold{color:var(--gold);font-weight:800}
+  .controls{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-2)}
+  button{
+    font-family:var(--body);font-weight:800;font-size:16px;line-height:1.2;border:0;cursor:pointer;
+    border-radius:var(--radius-md);box-shadow:var(--shadow-button);padding:var(--space-2) var(--space-4);
+    min-height:48px;color:var(--ink-on-water);
+    background:linear-gradient(180deg,var(--water-hi),var(--water) 50%,var(--water-lo));
+    touch-action:manipulation;
+  }
+  button:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}
+  button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  button.go{color:var(--ink-dark);background:linear-gradient(180deg,var(--leaf-hi),var(--leaf) 50%,var(--leaf-lo))}
+  button.gold{color:var(--ink-on-gold);background:linear-gradient(180deg,var(--gold-hi),var(--gold) 50%,var(--gold-lo))}
+  .controls button{padding:var(--space-2);font-size:20px}
+  .help{font-size:13px;font-weight:700;color:var(--ink-mut);text-align:center;line-height:1.5}
+  kbd{font-family:var(--body);background:rgba(0,0,0,.25);border-radius:4px;padding:0 6px;color:var(--ink)}
+  .overlay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(15,51,73,.72);border-radius:var(--radius-sm);padding:var(--space-3);
+  }
+  .overlay[hidden]{display:none}
+  .dialog{
+    background:linear-gradient(180deg,var(--parch),var(--parch-2));color:var(--ink-dark);
+    border-radius:var(--radius-lg);box-shadow:0 0 0 2px var(--wood-700),var(--shadow-dialog);
+    padding:var(--space-4) var(--space-5);text-align:center;display:flex;flex-direction:column;gap:var(--space-2);
+    animation:pop .35s cubic-bezier(.3,1.6,.6,1);
+  }
+  .dialog h2{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.2;margin:0}
+  .dialog p{margin:0;font-size:14px;font-weight:600;color:var(--ink-soft)}
+  .flash{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-family:var(--display);font-size:34px;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.45);opacity:0;
+  }
+  .flash.show{animation:flash 1.1s ease-out}
+  @keyframes pop{from{transform:scale(.82)}to{transform:scale(1)}}
+  @keyframes flash{0%{opacity:0;transform:scale(.82)}20%{opacity:1;transform:scale(1.05)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    .board-wrap{transition:none}.dialog,.flash.show{animation:none}.flash.show{opacity:1}
+  }
+  @media (max-width:520px){.controls button{font-size:18px}}
+</style>
+</head>
+<body>
+<main class="cabinet">
+  <header class="plaque">
+    <h1>تتريس المقلوب</h1>
+    <p>كل خمسة صفوف تنقلب الجاذبية، فتسقط القطع إلى الأعلى!</p>
+  </header>
+
+  <div class="play">
+    <div class="stage">
+      <div class="board-wrap" id="wrap"><canvas id="board" width="300" height="600"></canvas></div>
+      <div class="flash" id="flash">انقلبت الجاذبية!</div>
+      <div class="overlay" id="overlay">
+        <div class="dialog">
+          <h2 id="dlgTitle">تتريس المقلوب</h2>
+          <p id="dlgText">رتّبوا القطع لتكملوا الصفوف. بعد كل خمسة صفوف تنقلب اللوحة رأسًا على عقب، والنقاط مضاعفة وهي مقلوبة.</p>
+          <button class="go" id="startBtn">ابدأ اللعب</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card"><div class="lbl">القطعة التالية</div><canvas id="next" width="120" height="90"></canvas></div>
+      <div class="card"><div class="lbl">النقاط</div><div class="num" id="score">٠</div></div>
+      <div class="card"><div class="lbl">الصفوف</div><div class="num" id="lines">٠</div></div>
+      <div class="card"><div class="lbl">المستوى</div><div class="num" id="level">١</div></div>
+      <div class="card" id="flipCard">
+        <div class="lbl" id="flipLbl">الانقلاب بعد ٥ صفوف</div>
+        <div class="gauge"><i id="gauge"></i></div>
+      </div>
+      <div class="card"><div class="lbl">أعلى نتيجة</div><div class="num" id="best">٠</div></div>
+    </aside>
+  </div>
+
+  <div class="status" id="status">الجاذبية نحو الأسفل</div>
+
+  <div class="controls" aria-label="أزرار التحكم">
+    <button id="bRight" aria-label="يمين">→</button>
+    <button id="bRot" class="gold" aria-label="تدوير">⟳</button>
+    <button id="bSoft" aria-label="إسقاط بطيء">↓</button>
+    <button id="bHard" class="go" aria-label="إسقاط سريع">⤓</button>
+    <button id="bLeft" aria-label="يسار">←</button>
+  </div>
+  <div class="help">
+    <kbd>←</kbd> <kbd>→</kbd> تحريك · <kbd>X</kbd> تدوير · السهم باتجاه الجاذبية إسقاط بطيء · <kbd>مسافة</kbd> إسقاط سريع · <kbd>P</kbd> إيقاف
+  </div>
+</main>
+
+<script>
+(() => {
+  const COLS = 10, ROWS = 20, SIZE = 30, FLIP_EVERY = 5;
+  const toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+  // Block colours from the Bustan tokens
+  const COLORS = {
+    I: ['#d4f2ff', '#86d6ff', '#4fb2e2'],   // water
+    O: ['#ffe9a6', '#f4c34f', '#d39a2a'],   // gold
+    T: ['#a99ce6', '#7b6bd1', '#3f308f'],   // lesson
+    S: ['#c9f0b0', '#6dbb4f', '#4c9a35'],   // leaf
+    Z: ['#f6a597', '#e9735f', '#8e2a1f'],   // danger
+    J: ['#7fd0b8', '#3fa58a', '#105446'],   // prayer
+    L: ['#e2b989', '#c08a52', '#8a5530'],   // wood
+  };
+  const SHAPES = {
+    I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+    O: [[1,1],[1,1]],
+    T: [[0,1,0],[1,1,1],[0,0,0]],
+    S: [[0,1,1],[1,1,0],[0,0,0]],
+    Z: [[1,1,0],[0,1,1],[0,0,0]],
+    J: [[1,0,0],[1,1,1],[0,0,0]],
+    L: [[0,0,1],[1,1,1],[0,0,0]],
+  };
+
+  const $ = id => document.getElementById(id);
+  const board = $('board'), ctx = board.getContext('2d');
+  const nextC = $('next'), nctx = nextC.getContext('2d');
+  const wrap = $('wrap');
+
+  let grid, piece, nextType, bag = [];
+  let score, lines, level, flipped, sinceFlip, best = 0;
+  let dropTimer = 0, lastTime = 0, running = false, paused = false, busy = false, over = false;
+
+  try { best = +localStorage.getItem('tetris-flip-best') || 0; } catch (e) {}
+  $('best').textContent = toAr(best);
+
+  const emptyGrid = () => Array.from({length: ROWS}, () => Array(COLS).fill(null));
+  const nextFromBag = () => {
+    if (!bag.length) { bag = Object.keys(SHAPES); for (let i = bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+    return bag.pop();
+  };
+  const spawn = () => {
+    const type = nextType || nextFromBag();
+    nextType = nextFromBag();
+    const m = SHAPES[type].map(r => r.slice());
+    piece = { type, m, x: ((COLS - m[0].length) / 2) | 0, y: type === 'I' ? -1 : 0 };
+    if (collides(piece.m, piece.x, piece.y)) endGame();
+    drawNext();
+  };
+  const collides = (m, px, py) => {
+    for (let r = 0; r < m.length; r++) for (let c = 0; c < m[r].length; c++) {
+      if (!m[r][c]) continue;
+      const x = px + c, y = py + r;
+      if (x < 0 || x >= COLS || y >= ROWS) return true;
+      if (y >= 0 && grid[y][x]) return true;
+    }
+    return false;
+  };
+  const rotate = (m, dir) => {
+    const n = m.length, out = Array.from({length: n}, () => Array(n).fill(0));
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (dir > 0) out[c][n - 1 - r] = m[r][c]; else out[n - 1 - c][r] = m[r][c];
+    return out;
+  };
+  const tryRotate = () => {
+    // When the board is mirrored, rotate the other way so it still looks clockwise.
+    const m = rotate(piece.m, flipped ? -1 : 1);
+    for (const k of [0, -1, 1, -2, 2]) if (!collides(m, piece.x + k, piece.y)) { piece.m = m; piece.x += k; return; }
+  };
+  const move = dx => { if (!collides(piece.m, piece.x + dx, piece.y)) piece.x += dx; };
+  const softDrop = () => {
+    if (!collides(piece.m, piece.x, piece.y + 1)) { piece.y++; score += 1; } else lock();
+    dropTimer = 0;
+  };
+  const hardDrop = () => {
+    let d = 0; while (!collides(piece.m, piece.x, piece.y + 1)) { piece.y++; d++; }
+    score += d * 2; lock();
+  };
+  const lock = () => {
+    piece.m.forEach((row, r) => row.forEach((v, c) => {
+      if (v && piece.y + r >= 0) grid[piece.y + r][piece.x + c] = piece.type;
+    }));
+    if (piece.m.some((row, r) => row.some(v => v) && piece.y + r < 0)) return endGame();
+    let cleared = 0;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (grid[r].every(Boolean)) { grid.splice(r, 1); grid.unshift(Array(COLS).fill(null)); cleared++; r++; }
+    }
+    if (cleared) {
+      const base = [0, 100, 300, 500, 800][cleared] * level;
+      score += flipped ? base * 2 : base;
+      lines += cleared; sinceFlip += cleared;
+      level = 1 + Math.floor(lines / 10);
+    }
+    updateHud();
+    if (sinceFlip >= FLIP_EVERY) { sinceFlip = 0; doFlip(); }
+    spawn();
+  };
+  const doFlip = () => {
+    flipped = !flipped;
+    busy = true;
+    wrap.classList.toggle('flipped', flipped);
+    const f = $('flash'); f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
+    setTimeout(() => { busy = false; dropTimer = 0; }, 700);
+    updateHud();
+  };
+  const endGame = () => {
+    running = false; over = true;
+    if (score > best) { best = score; try { localStorage.setItem('tetris-flip-best', best); } catch (e) {} }
+    $('best').textContent = toAr(best);
+    showDialog('انتهت اللعبة', `جمعتم ${toAr(score)} نقطة وأكملتم ${toAr(lines)} صفًّا. اضغطوا لتلعبوا مرة أخرى.`, 'العبوا مرة أخرى');
+  };
+  const showDialog = (t, p, b) => { $('dlgTitle').textContent = t; $('dlgText').textContent = p; $('startBtn').textContent = b; $('overlay').hidden = false; $('startBtn').focus(); };
+
+  const updateHud = () => {
+    $('score').textContent = toAr(score);
+    $('lines').textContent = toAr(lines);
+    $('level').textContent = toAr(level);
+    const left = FLIP_EVERY - sinceFlip;
+    $('flipLbl').textContent = left === 1 ? 'الانقلاب بعد صف واحد!' : `الانقلاب بعد ${toAr(left)} صفوف`;
+    $('gauge').style.width = (sinceFlip / FLIP_EVERY * 100) + '%';
+    $('flipCard').classList.toggle('mine', left === 1);
+    const st = $('status');
+    st.textContent = flipped ? 'الجاذبية نحو الأعلى · النقاط مضاعفة ×٢' : 'الجاذبية نحو الأسفل';
+    st.classList.toggle('gold', flipped);
+    $('bSoft').textContent = flipped ? '↑' : '↓';
+    $('bHard').textContent = flipped ? '⤒' : '⤓';
+  };
+
+  // Drawing
+  const cell = (c, x, y, s, type, alpha = 1) => {
+    const [hi, mid, lo] = COLORS[type];
+    c.globalAlpha = alpha;
+    const g = c.createLinearGradient(0, y, 0, y + s);
+    g.addColorStop(0, hi); g.addColorStop(.45, mid); g.addColorStop(1, lo);
+    c.fillStyle = g; c.fillRect(x + 1, y + 1, s - 2, s - 2);
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x + 1, y + s - 5, s - 2, 4);
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x + 3, y + 3, s - 6, 3);
+    c.strokeStyle = '#2e190c'; c.lineWidth = 1.5; c.strokeRect(x + 1.5, y + 1.5, s - 3, s - 3);
+    c.globalAlpha = 1;
+  };
+  const draw = () => {
+    ctx.clearRect(0, 0, board.width, board.height);
+    ctx.strokeStyle = 'rgba(255,246,227,.07)'; ctx.lineWidth = 1;
+    for (let x = 1; x < COLS; x++) { ctx.beginPath(); ctx.moveTo(x * SIZE + .5, 0); ctx.lineTo(x * SIZE + .5, ROWS * SIZE); ctx.stroke(); }
+    for (let y = 1; y < ROWS; y++) { ctx.beginPath(); ctx.moveTo(0, y * SIZE + .5); ctx.lineTo(COLS * SIZE, y * SIZE + .5); ctx.stroke(); }
+    grid.forEach((row, r) => row.forEach((t, c) => t && cell(ctx, c * SIZE, r * SIZE, SIZE, t)));
+    if (piece && !over) {
+      let gy = piece.y; while (!collides(piece.m, piece.x, gy + 1)) gy++;
+      piece.m.forEach((row, r) => row.forEach((v, c) => { if (v && gy + r >= 0) cell(ctx, (piece.x + c) * SIZE, (gy + r) * SIZE, SIZE, piece.type, .25); }));
+      piece.m.forEach((row, r) => row.forEach((v, c) => { if (v && piece.y + r >= 0) cell(ctx, (piece.x + c) * SIZE, (piece.y + r) * SIZE, SIZE, piece.type); }));
+    }
+  };
+  const drawNext = () => {
+    nctx.clearRect(0, 0, nextC.width, nextC.height);
+    const m = SHAPES[nextType], s = 22;
+    const cells = []; m.forEach((row, r) => row.forEach((v, c) => v && cells.push([c, r])));
+    const minX = Math.min(...cells.map(a => a[0])), maxX = Math.max(...cells.map(a => a[0]));
+    const minY = Math.min(...cells.map(a => a[1])), maxY = Math.max(...cells.map(a => a[1]));
+    const ox = (nextC.width - (maxX - minX + 1) * s) / 2, oy = (nextC.height - (maxY - minY + 1) * s) / 2;
+    cells.forEach(([c, r]) => cell(nctx, ox + (c - minX) * s, oy + (r - minY) * s, s, nextType));
+  };
+
+  // Loop
+  const speed = () => Math.max(90, 800 - (level - 1) * 70);
+  const loop = t => {
+    const dt = t - lastTime; lastTime = t;
+    if (running && !paused && !busy) {
+      dropTimer += dt;
+      if (dropTimer > speed()) { dropTimer = 0; if (!collides(piece.m, piece.x, piece.y + 1)) piece.y++; else lock(); }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  };
+
+  const start = () => {
+    grid = emptyGrid(); bag = []; nextType = null;
+    score = 0; lines = 0; level = 1; flipped = false; sinceFlip = 0;
+    wrap.classList.remove('flipped');
+    over = false; paused = false; busy = false; running = true; dropTimer = 0;
+    $('overlay').hidden = true;
+    spawn(); updateHud();
+  };
+  const togglePause = () => {
+    if (!running) return;
+    paused = !paused;
+    if (paused) showDialog('استراحة', 'اللعبة متوقفة. اضغطوا لتكملوا من حيث توقفتم.', 'أكملوا اللعب');
+    else $('overlay').hidden = true;
+  };
+  $('startBtn').addEventListener('click', () => { if (paused) togglePause(); else start(); });
+
+  const act = a => {
+    if (!running || paused || busy) return;
+    ({ left: () => move(-1), right: () => move(1), rot: tryRotate, soft: softDrop, hard: hardDrop })[a]();
+  };
+  document.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'p' || k === 'P' || k === 'Escape') { togglePause(); return; }
+    const down = flipped ? 'ArrowUp' : 'ArrowDown', up = flipped ? 'ArrowDown' : 'ArrowUp';
+    const map = { ArrowLeft: 'left', ArrowRight: 'right', [down]: 'soft', [up]: 'rot', x: 'rot', X: 'rot', 'ء': 'rot', ' ': 'hard' };
+    if (map[k] && running) { e.preventDefault(); act(map[k]); }
+  });
+
+  // Touch buttons with key-repeat on hold
+  const hold = (id, a, repeat) => {
+    const el = $(id); let t1, t2;
+    const stop = () => { clearTimeout(t1); clearInterval(t2); };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); act(a); if (repeat) t1 = setTimeout(() => t2 = setInterval(() => act(a), 60), 220); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+  };
+  hold('bLeft', 'left', true); hold('bRight', 'right', true); hold('bSoft', 'soft', true);
+  hold('bRot', 'rot', false); hold('bHard', 'hard', false);
+
+  grid = emptyGrid(); nextType = nextFromBag(); drawNext();
+  score = 0; lines = 0; level = 1; flipped = false; sinceFlip = 0; updateHud();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
